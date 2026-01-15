@@ -1,0 +1,19 @@
+# This file specifies files and directories to exclude when packaging the extension for distribution.
+node_modules
+.vscode
+.vscode-test
+src
+*.test.ts
+*.spec.ts
+*.map
+.DS_Store
+Thumbs.db
+.gitignore
+tsconfig.json
+.vscodeignore
+test-*.js
+run-tests.js
+debug-*.js
+*.backup
+*.md
+!README.md

@@ -1,0 +1,75 @@
+{
+  "name": "code-complexity-analyzer",
+  "displayName": "Code Complexity Analyzer",
+  "description": "Real-time Big O complexity analysis with smart validation, visual indicators, and 50+ algorithm detection. Works with JS, TS, Python, Java, C++.",
+  "version": "0.1.0",
+  "publisher": "YashSiwach",
+  "author": {
+    "name": "Yash Siwach"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YashSiwach/code-complexity-analyzer"
+  },
+  "bugs": {
+    "url": "https://github.com/YashSiwach/code-complexity-analyzer/issues"
+  },
+  "homepage": "https://github.com/YashSiwach/code-complexity-analyzer#readme",
+  "keywords": [
+    "complexity",
+    "big-o",
+    "algorithm",
+    "performance",
+    "time-complexity",
+    "space-complexity",
+    "code-analysis",
+    "optimization",
+    "real-time",
+    "codelens"
+  ],
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Other"
+  ],
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "activationEvents": [
+    "onCommand:extension.analyzeComplexity"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "extension.analyzeComplexity",
+        "title": "Analyze Code Complexity"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "extension.analyzeComplexity",
+        "key": "ctrl+shift+c",
+        "mac": "cmd+shift+c",
+        "when": "editorTextFocus"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "build": "tsc -p ./",
+    "test": "npm run compile && node ./out/test/extension.test.js",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.60.0",
+    "@types/mocha": "^8.2.2",
+    "typescript": "^4.4.3",
+    "mocha": "^9.1.3",
+    "eslint": "^7.32.0",
+    "@typescript-eslint/eslint-plugin": "^5.0.0",
+    "@typescript-eslint/parser": "^5.0.0"
+  }
+}

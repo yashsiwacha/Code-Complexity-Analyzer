@@ -1,0 +1,123 @@
+import * as vscode from 'vscode';
+import { ComplexityAnalyzer } from './complexityAnalyzer';
+
+let statusBarItem: vscode.StatusBarItem;
+const decorationType = vscode.window.createTextEditorDecorationType({
+    after: {
+        margin: '0 0 0 3em',
+        color: new vscode.ThemeColor('editorCodeLens.foreground')
+    }
+});
+
+export function activate(context: vscode.ExtensionContext) {
+    const outputChannel = vscode.window.createOutputChannel('Complexity Analyzer');
+    const analyzer = new ComplexityAnalyzer();
+
+    // Create status bar item
+    statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
+    statusBarItem.command = 'extension.analyzeComplexity';
+    statusBarItem.tooltip = 'Click to analyze code complexity (Ctrl+Shift+C)';
+    statusBarItem.text = '$(graph) Analyze Complexity';
+    statusBarItem.show();
+
+    // Command: Analyze Code Complexity
+    let analyzeComplexity = vscode.commands.registerCommand('extension.analyzeComplexity', () => {
+        const editor = vscode.window.activeTextEditor;
+        
+        if (!editor) {
+            vscode.window.showErrorMessage('No active editor found!');
+            return;
+        }
+
+        const selection = editor.selection;
+        const code = selection.isEmpty 
+            ? editor.document.getText() 
+            : editor.document.getText(selection);
+
+        if (!code.trim()) {
+            vscode.window.showWarningMessage('No code to analyze!');
+            return;
+        }
+
+        // Get language ID for better analysis
+        const languageId = editor.document.languageId;
+        const result = analyzer.analyze(code, languageId);
+
+        // Display results in output channel
+        outputChannel.clear();
+        outputChannel.appendLine('═══════════════════════════════════════════════');
+        outputChannel.appendLine('    CODE COMPLEXITY ANALYSIS');
+        outputChannel.appendLine('═══════════════════════════════════════════════');
+        outputChannel.appendLine('');
+        outputChannel.appendLine(`📄 Language: ${languageId}`);
+        outputChannel.appendLine(`📊 Confidence: ${result.confidence.toUpperCase()}`);
+        outputChannel.appendLine('');
+        outputChannel.appendLine(`⏱️  Time Complexity:  ${result.timeComplexity}`);
+        outputChannel.appendLine(`💾 Space Complexity: ${result.spaceComplexity}`);
+        
+        if (result.algorithmPattern) {
+            outputChannel.appendLine('');
+            outputChannel.appendLine(`🎯 Algorithm Pattern: ${result.algorithmPattern}`);
+        }
+        
+        outputChannel.appendLine('');
+        outputChannel.appendLine('📊 Analysis Details:');
+        outputChannel.appendLine('─────────────────────────────────────────────');
+        result.details.forEach((detail, index) => {
+            outputChannel.appendLine(`  ${detail}`);
+        });
+        outputChannel.appendLine('═══════════════════════════════════════════════');
+        outputChannel.appendLine('');
+        outputChannel.appendLine(`Analyzed ${code.split('\n').length} lines of ${languageId} code`);
+        outputChannel.appendLine('');
+        
+        outputChannel.show(true);
+
+        // Show inline decoration
+        if (!selection.isEmpty) {
+            const decoration = {
+                range: selection,
+                renderOptions: {
+                    after: {
+                        contentText: ` ${result.timeComplexity} | ${result.spaceComplexity}`,
+                        color: result.confidence === 'high' ? '#4EC9B0' : 
+                               result.confidence === 'medium' ? '#DCDCAA' : '#CE9178'
+                    }
+                }
+            };
+            editor.setDecorations(decorationType, [decoration]);
+            
+            // Clear decoration after 5 seconds
+            setTimeout(() => {
+                editor.setDecorations(decorationType, []);
+            }, 5000);
+        }
+
+        // Update status bar
+        statusBarItem.text = `$(graph) ${result.timeComplexity}`;
+        statusBarItem.backgroundColor = result.confidence === 'low' 
+            ? new vscode.ThemeColor('statusBarItem.warningBackground')
+            : undefined;
+
+        // Show notification with confidence indicator
+        const confidenceEmoji = result.confidence === 'high' ? '✅' : 
+                                result.confidence === 'medium' ? '⚠️' : '❓';
+        vscode.window.showInformationMessage(
+            `${confidenceEmoji} Time: ${result.timeComplexity} | Space: ${result.spaceComplexity}`
+        );
+    });
+
+    // Auto-update status bar when editor changes
+    context.subscriptions.push(
+        vscode.window.onDidChangeActiveTextEditor(() => {
+            statusBarItem.text = '$(graph) Analyze Complexity';
+            statusBarItem.backgroundColor = undefined;
+        })
+    );
+
+    context.subscriptions.push(analyzeComplexity, outputChannel, statusBarItem);
+}
+
+export function deactivate() {
+    // Clean up resources if necessary
+}
